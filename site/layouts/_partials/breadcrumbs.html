@@ -1,0 +1,9 @@
+{{- if and site.Params.breadcrumbs.enabled (not .IsHome) -}}
+<nav class="breadcrumbs" aria-label="Путь к странице">
+  <ol>
+    {{ range $i, $ancestor := .Ancestors.Reverse }}
+      <li>{{ if $i }}<span aria-hidden="true">→</span>{{ end }}<a href="{{ .RelPermalink }}">{{ if .IsHome }}{{ site.Params.breadcrumbs.home }}{{ else }}{{ .Title }}{{ end }}</a></li>
+    {{ end }}
+  </ol>
+</nav>
+{{- end -}}

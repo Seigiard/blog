@@ -1,0 +1,3 @@
+[submodule "site/themes/typo"]
+	path = site/themes/typo
+	url = https://github.com/tomfran/typo.git

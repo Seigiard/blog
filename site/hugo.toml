@@ -1,0 +1,33 @@
+baseURL = "https://blog.seigiard.com/"
+title = "Андрей Борисенко"
+theme = "typo"
+defaultContentLanguage = "ru-ru"
+locale = "ru-RU"
+disableKinds = ["taxonomy", "term", "sitemap"]
+
+[outputs]
+home = ["HTML", "RSS"]
+section = ["HTML"]
+
+[outputFormats.RSS]
+baseName = "rss"
+
+[markup.goldmark.renderer]
+unsafe = true
+
+[params]
+theme = "light"
+colorPalette = "default"
+homeCollection = "posts"
+paginationSize = 300
+listDateFormat = "02.01.2006"
+menu = [
+  {name = "Блог", url = "/"},
+  {name = "Архив", url = "/archive/"},
+  {name = "RSS", url = "/rss.xml"}
+]
+
+[params.breadcrumbs]
+enabled = true
+home = "Главная"
+showCurrentPage = false

@@ -1,0 +1,11 @@
+{{ if or (not (.Param "hideHeader")) .IsHome }}
+<div class="header">
+  <div class="header-title"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></div>
+  <nav class="header-menu" aria-label="Основное меню">
+    {{ $section := cond (eq .Section "archive") "/archive/" "/" }}
+    {{ range site.Params.menu }}
+    <a href="{{ .url }}"{{ if eq .url $section }} aria-current="{{ if eq .url $.RelPermalink }}page{{ else }}location{{ end }}"{{ end }}>{{ .name }}</a>
+    {{ end }}
+  </nav>
+</div>
+{{ end }}

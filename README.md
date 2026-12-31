@@ -5,8 +5,8 @@ For a retry, run **Sync blog content** in GitHub Actions. Each run reads
 the latest backup and builds a fresh snapshot. No site is deployed.
 
 The Actions artifact `blog-content` lasts one day. It contains a manifest,
-Markdown posts from Blog/, standalone pages from other folders, and referenced
-images. A new snapshot omits notes whose publish flag was removed or turned
+Markdown posts from Blog/, archived notes from Blog/Archive/, standalone
+pages from other folders, and referenced images. A new snapshot omits notes whose publish flag was removed or turned
 off. Prior artifacts remain available until expiry.
 
 Only YAML boolean `publish: true` selects a note. Selected notes must pass
@@ -38,9 +38,10 @@ with Bun 1.3.14. Open the generated index.html locally. Each build requires a
 fresh directory so unpublished pages cannot survive from an earlier snapshot.
 
 The home page and rss.xml list posts only. Standalone pages use their slug
-and have no index entry. The archive uses the original numeric IDs under
-/archive/ and reads its dates from the original timestamp spans. Its sources
-and local images came from Seigiard/seigiard.github.io at f73b9f4. Some
+and have no index entry. Published notes in Blog/Archive/ use /archive/{slug}/
+and appear only in the archive index. Each needs a date (YYYY-MM-DD) and
+can include a time (HH:MM). The vault holds the original posts imported from
+Seigiard/seigiard.github.io at f73b9f4 and their recovered images. Some
 legacy images still depend on external hosts.
 
 This preview renders trusted Markdown with embedded HTML. It is not a

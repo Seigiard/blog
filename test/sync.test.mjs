@@ -82,3 +82,19 @@ test('keep the dimensions of each Obsidian embed when reusing one image', t => {
     `![](${src})`
   ]);
 });
+
+test('keep published archive entries out of the blog feed and standalone pages', t => {
+  // #given
+  const { dir, put, run } = fixture(t);
+  mkdirSync(join(dir, 'vault/Blog/Archive/2006'), { recursive: true });
+  put('Blog/Archive/2006/photo.md', '---\npublish: true\nslug: photo\ndate: 2006-01-05\n---\nPhoto');
+
+  // #when
+  const result = run('snapshot');
+
+  // #then
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'snapshot/manifest.json'))), {
+    posts: [], pages: [], archive: ['photo']
+  });
+});

@@ -18,7 +18,6 @@ function copyImages(source, target) {
   }
 }
 
-copyImages('archive/images', 'archive/images');
 copyImages(join(snapshot, 'assets'), 'assets');
 
 function page(route, title, content) {
@@ -89,29 +88,18 @@ const oldLinks = new Map([
 ]);
 
 const entries = [];
-for (const file of readdirSync('archive/posts')) {
-  if (!/^\d+\.md$/.test(file)) continue;
-  const id = file.slice(0, -3);
-  const source = read(join('archive/posts', file));
-  const stamp = source.match(/<span id="timestamp">\s*(\w+) (\d+)\w+, (\d{4}) (\d+):(\d+)(am|pm)\s*<\/span>/);
-  if (!stamp) throw Error('Missing date in ' + file);
-  const [, month, day, year, hour, minute, period] = stamp;
-  const hours = Number(hour) % 12 + (period === 'pm' ? 12 : 0);
-  const date = new Date(Date.parse(month + ' ' + day + ', ' + year + ' 00:00 UTC'));
-  date.setUTCHours(hours, Number(minute));
-  const iso = date.toISOString().slice(0, 10);
+for (const id of manifest.archive ?? []) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) throw Error('Invalid archive slug');
+  const source = read(join(snapshot, 'archive', id + '.md'));
+  const [, header, text] = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const { title, date: iso, time = '00:00', topics = [] } = parse(header);
+  const date = new Date(iso + 'T' + time + 'Z');
+  const year = iso.slice(0, 4);
   const label = date.toLocaleDateString('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' });
-  const body = source.slice(0, stamp.index).trim();
-  const heading = body.match(/^# ([^\n]*)/)?.[1].replaceAll('\\*', '*').trim();
-  const text = body.replace(/^# [^\n]*\n?/, '');
-  const caption = text.replace(/<img\b[^>]*>/gi, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ');
-  const fallback = caption.length > 75 ? caption.slice(0, 75).replace(/\s+\S*$/, '') + '…' : caption;
-  const title = heading && heading !== '***' ? heading : fallback || 'Фотография';
-  const tags = [...source.slice(stamp.index).matchAll(/<span\s+class="tag">([^<]+)<\/span>/g)].map(m => escape(m[1]));
+  const tags = topics.map(escape);
   const info = `<small><a href="../index.html#y${year}">Архив</a> / <time datetime="${iso}">${label} ${year}</time> ${tags.join(' · ')}</small>`;
   const html = article(title, text, info)
-    .replaceAll('src="/tumblr/', 'src="../images/')
+    .replaceAll('src="/assets/', 'src="../../assets/')
     .replace(/href="\/all\/([^"]+)"/g, (original, key) =>
       oldLinks.has(key) ? `href="../${oldLinks.get(key)}/index.html"` : original)
     .replace('<a href="/@sync/">/@sync/</a>', '<code>/@sync/</code>');

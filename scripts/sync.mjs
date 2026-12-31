@@ -51,7 +51,7 @@ if (selected.length) {
 const slugs = new Set();
 const manifest = { posts: [], pages: [] };
 mkdirSync(output);
-for (const section of ['posts', 'pages', 'assets']) mkdirSync(join(output, section));
+for (const section of ['posts', 'pages', 'archive', 'assets']) mkdirSync(join(output, section));
 
 function image(source, ref) {
   const candidates = images.get(basename(ref)) ?? [];
@@ -70,11 +70,17 @@ for (const { path, meta, body } of selected) {
   if (typeof slug !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw Error('Invalid slug');
   if (slugs.has(slug)) throw Error('Duplicate publication slug');
   slugs.add(slug);
-  const section = path.startsWith('Blog/') ? 'posts' : 'pages';
+  const section = path.startsWith('Blog/Archive/') ? 'archive'
+    : path.startsWith('Blog/') ? 'posts' : 'pages';
+  if (section === 'archive') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) throw Error('Archive entries need a date');
+    manifest.archive ??= [];
+  }
   const fields = { slug, title: meta.title ?? basename(path, '.md') };
   for (const key of ['date', 'description', 'topics', 'lang']) {
     if (Object.hasOwn(meta, key)) fields[key] = meta[key];
   }
+  if (section === 'archive' && meta.time) fields.time = meta.time;
   const markdown = body
     .replace(/!\[([^\]]*)\]\(([^\s)]+)\)/g, (original, alt, ref) =>
       /^(https?:|\/\/|data:)/i.test(ref) ? original :

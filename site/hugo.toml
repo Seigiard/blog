@@ -16,6 +16,8 @@ baseName = "rss"
 unsafe = true
 
 [params]
+hideBackToTop = true
+footerContent = "Сайт на [Hugo](https://gohugo.io/) с темой [Typo](https://github.com/tomfran/typo)"
 theme = "light"
 colorPalette = "default"
 homeCollection = "posts"

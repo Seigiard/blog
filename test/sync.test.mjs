@@ -58,3 +58,27 @@ test('reject ambiguous slugs, invalid metadata and string flags', t => {
     assert.match(result.stderr, error);
   }
 });
+
+test('keep the dimensions of each Obsidian embed when reusing one image', t => {
+  // #given
+  const { dir, put, run } = fixture(t);
+  put('photo.png', 'image');
+  put('Blog/post.md', [
+    '---', 'publish: true', 'slug: post', '---',
+    '![[photo.png|400]]', '![[photo.png|400x300]]', '![[photo.png]]'
+  ].join('\n'));
+
+  // #when
+  const result = run('snapshot');
+
+  // #then
+  assert.equal(result.status, 0, result.stderr);
+  const output = join(dir, 'snapshot');
+  const src = '/assets/' + readdirSync(join(output, 'assets'))[0];
+  const post = readFileSync(join(output, 'posts/post.md'), 'utf8');
+  assert.deepEqual(post.split('---\n').at(-1).trim().split('\n'), [
+    `<img src="${src}" alt="" width="400">`,
+    `<img src="${src}" alt="" width="400" height="300">`,
+    `![](${src})`
+  ]);
+});

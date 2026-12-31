@@ -79,7 +79,14 @@ for (const { path, meta, body } of selected) {
     .replace(/!\[([^\]]*)\]\(([^\s)]+)\)/g, (original, alt, ref) =>
       /^(https?:|\/\/|data:)/i.test(ref) ? original :
         '![' + alt + '](' + image(path, decodeURIComponent(ref)) + ')')
-    .replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, ref) => '![](' + image(path, ref) + ')');
+    .replace(/!\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_, ref, size) => {
+      const src = image(path, ref);
+      const dimensions = size?.trim().match(/^([1-9]\d*)(?:x([1-9]\d*))?$/);
+      if (!dimensions) return '![](' + src + ')';
+      const [, width, height] = dimensions;
+      const heightAttr = height ? ` height="${height}"` : '';
+      return `<img src="${src}" alt="" width="${width}"${heightAttr}>`;
+    });
   writeFileSync(join(output, section, slug + '.md'), '---\n' + stringify(fields) + '---\n' + markdown);
   manifest[section].push(slug);
 }

@@ -1,0 +1,31 @@
+# Blog content sync
+
+A push to the private Obsidian backup dispatches the sync workflow on main.
+For a retry, run **Sync blog content** in GitHub Actions. Each run reads
+the latest backup and builds a fresh snapshot. No site is deployed.
+
+The Actions artifact `blog-content` lasts one day. It contains a manifest,
+Markdown posts from Blog/, standalone pages from other folders, and referenced
+images. A new snapshot omits notes whose publish flag was removed or turned
+off. Prior artifacts remain available until expiry.
+
+Only YAML boolean `publish: true` selects a note. Selected notes must pass
+the vault's note-schema.json and have unique slugs. The exporter keeps the
+title, slug, date, topics, description and language. The note body is included
+verbatim except for basic Markdown and Obsidian image embeds. Review body
+content before publication. Internal note links still need a rendering policy.
+
+## Local verification
+
+Use Node 24 and run `npm ci --ignore-scripts`. Download and verify the bundled
+Note Schema CLI as in the sync workflow. Then run:
+
+```sh
+NOTE_SCHEMA_CLI=/path/to/lint.mjs npm test
+npm run sync -- /path/to/vault /new/output/directory /path/to/lint.mjs
+```
+
+Keep output outside both repositories. Only the private vault repository
+needs BLOG_DISPATCH_TOKEN (Actions write on this repository). VAULT_READ_KEY
+is a read-only deploy key for the vault. Limit access to workflow edits since
+the key can read the entire backup.

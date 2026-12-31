@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'sync-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const vault = join(dir, 'vault');
+  mkdirSync(join(vault, 'Blog'), { recursive: true });
+  const put = (path, value) => writeFileSync(join(vault, path), value);
+  put('note-schema.json', JSON.stringify({ version: 1, rules: [{
+    id: 'slug', name: 'Slug', schema: { required: ['slug'], properties: { slug: { not: { const: 'feed' } } } }
+  }] }));
+  const run = name => spawnSync(process.execPath, [
+    'scripts/sync.mjs', vault, join(dir, name), process.env.NOTE_SCHEMA_CLI
+  ], { encoding: 'utf8' });
+  return { dir, put, run };
+}
+
+test('rebuild the snapshot using only selected notes, public properties and referenced images', t => {
+  const { dir, put, run } = fixture(t);
+  put('Blog/post.md', '---\npublish: true\nslug: post\ninternal: private\n---\n![[photo.png]]');
+  put('note.md', '---\npublish: true\nslug: note\n---\nHello');
+  put('private.md', 'Personal');
+  put('photo.png', 'image');
+  put('other.png', 'unused');
+  const first = run('first');
+  assert.equal(first.status, 0, first.stderr);
+  const output = join(dir, 'first');
+  assert.deepEqual(JSON.parse(readFileSync(join(output, 'manifest.json'))), { posts: ['post'], pages: ['note'] });
+  const post = readFileSync(join(output, 'posts/post.md'), 'utf8');
+  assert.doesNotMatch(post, /private/);
+  const assets = readdirSync(join(output, 'assets'));
+  assert.equal(assets.length, 1);
+  assert.ok(post.includes('/assets/' + assets[0]));
+  assert.equal(readFileSync(join(output, 'assets', assets[0]), 'utf8'), 'image');
+  put('Blog/post.md', '---\npublish: false\n---\nDraft');
+  const second = run('second');
+  assert.equal(second.status, 0, second.stderr);
+  assert.deepEqual(readdirSync(join(dir, 'second/posts')), []);
+  assert.deepEqual(readdirSync(join(dir, 'second/assets')), []);
+});
+
+test('reject ambiguous slugs, invalid metadata and string flags', t => {
+  const { put, run } = fixture(t);
+  put('note.md', '---\npublish: true\nslug: post\n---\n');
+  for (const [meta, error] of [
+    ['publish: true\nslug: post', /Duplicate publication slug/],
+    ['publish: true\nslug: feed', /Note Schema failed/],
+    ['publish: "true"', /publish must be boolean/]
+  ]) {
+    put('Blog/post.md', '---\n' + meta + '\n---\n');
+    const result = run('bad');
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, error);
+  }
+});

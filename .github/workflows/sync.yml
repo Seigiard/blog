@@ -1,0 +1,52 @@
+name: Sync blog content
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install parser and verify Note Schema CLI
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          curl --fail --silent --show-error --retry 3 https://raw.githubusercontent.com/briansunter/obsidian-schema/8952ca8ed324e103f12c97a325c10d7ab7ce0954/cli/note-schema-lint.mjs -o "$RUNNER_TEMP/lint.mjs"
+          echo "a9afc182a9699b26dc064c22235960774964d53dbff98c57dff6f68a388155d8  $RUNNER_TEMP/lint.mjs" | sha256sum --check
+      - name: Check selection and validation
+        run: NOTE_SCHEMA_CLI="$RUNNER_TEMP/lint.mjs" npm test
+      - name: Read current vault snapshot
+        env:
+          VAULT_READ_KEY: ${{ secrets.VAULT_READ_KEY }}
+        run: |
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          echo "$VAULT_READ_KEY" > "$ssh_dir/key"
+          unset VAULT_READ_KEY
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$ssh_dir/hosts"
+          export GIT_SSH_COMMAND="ssh -i $ssh_dir/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_dir/hosts"
+          git clone --quiet --single-branch --depth 1 --branch main git@github.com:Seigiard/obsidian.git "$RUNNER_TEMP/vault"
+      - name: Select and validate publications
+        run: npm run sync -- "$RUNNER_TEMP/vault" content "$RUNNER_TEMP/lint.mjs"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blog-content
+          path: content/
+          retention-days: 1
+          if-no-files-found: error

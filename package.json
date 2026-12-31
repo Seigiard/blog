@@ -1,0 +1,12 @@
+{
+  "name": "seigiard-blog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "sync": "node scripts/sync.mjs"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}

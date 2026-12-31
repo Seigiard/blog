@@ -108,7 +108,7 @@ test('export only the two index introductions without adding feed entries', t =>
     schema: { required: ['slug'] }
   }] }));
   mkdirSync(join(dir, 'vault/Blog/Archive'));
-  put('Blog/index.md', '---\ntitle: Notes\ndescription: About me\nprivate: hidden\n---\nHello');
+  put('Blog/index.md', '---\ntitle: Notes\ndescription: About me\nprivate: hidden\n---\n# index\nHello');
   put('Blog/Archive/index.md', '---\ntitle: History\n---\nEarlier posts');
   put('index.md', '---\ntitle: Private\n---\nPersonal');
 
@@ -124,4 +124,28 @@ test('export only the two index introductions without adding feed entries', t =>
       archive: { title: 'History', body: 'Earlier posts' }
     }
   });
+});
+
+test('remove only the first matching Obsidian heading from exported notes', t => {
+  // #given
+  const { dir, put, run } = fixture(t);
+  put('Blog/План на год.md', '---\npublish: true\nslug: plan\ntitle: "Цели: 2027"\n---\n# План: на год\nBody\n# План: на год');
+  put('Short….md', '---\npublish: true\nslug: short\n---\n~~~md\n# Short…\n~~~\nShort heading\n===\nBody');
+  put('Note.md', '---\npublish: true\nslug: note\n---\n# Different\n# Note');
+  put('Other.md', '---\npublish: true\nslug: other\ntitle: "Title  "\n---\n\n# Title\nBody');
+
+  // #when
+  const result = run('snapshot');
+
+  // #then
+  assert.equal(result.status, 0, result.stderr);
+  const read = name => readFileSync(join(dir, 'snapshot', name), 'utf8');
+  assert.deepEqual([
+    read('posts/plan.md'), read('pages/short.md'), read('pages/note.md'), read('pages/other.md')
+  ], [
+    '---\nslug: plan\ntitle: "Цели: 2027"\n---\nBody\n# План: на год',
+    '---\nslug: short\ntitle: Short…\n---\n~~~md\n# Short…\n~~~\nBody',
+    '---\nslug: note\ntitle: Note\n---\n# Different\n# Note',
+    '---\nslug: other\ntitle: Title\n---\n\nBody'
+  ]);
 });

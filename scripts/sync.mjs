@@ -42,7 +42,8 @@ for (const path of files(root)) {
   }
   if (index) {
     if (meta?.publish === false) continue;
-    if (typeof meta?.title !== 'string' || !meta.title.trim() ||
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta) ||
+        (meta.title != null && typeof meta.title !== 'string') ||
         (meta.description !== undefined && typeof meta.description !== 'string') ||
         (Object.hasOwn(meta, 'publish') && meta.publish !== true)) {
       throw Error('Invalid index metadata in ' + path);
@@ -95,11 +96,50 @@ function renderImages(path, body) {
     });
 }
 
+// Filename Heading Sync 1.12.0 keeps punctuation in H1 that it drops from filenames.
+function matchesFilename(heading, filename) {
+  const clean = value => value.replace(/[\\/:|#^[\]]/g, '').trim();
+  const full = clean(heading);
+  if (full === clean(filename)) return true;
+  if (!filename.endsWith('…')) return false;
+  const stem = clean(filename.slice(0, -1));
+  return stem.length > 0 && full.length > stem.length && full.startsWith(stem);
+}
+
+function withoutTitle(body, title, filename) {
+  const lines = body.split('\n');
+  let fence;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trimEnd();
+    if (fence) {
+      if (fence.test(line)) fence = undefined;
+      continue;
+    }
+    const marker = /^ {0,3}(\x60{3,}|~{3,})/.exec(line)?.[1];
+    if (marker) {
+      fence = new RegExp('^ {0,3}' + marker[0] + '{' + marker.length + ',}$');
+      continue;
+    }
+    const prefix = line.startsWith('# ');
+    if (!prefix && (!line || !/^=+$/.test(lines[i + 1]?.trim()))) continue;
+    const heading = (prefix ? line.slice(2) : line).trim();
+    if (heading === title || matchesFilename(heading, filename)) {
+      lines.splice(i, prefix ? 1 : 2);
+      return lines.join('\n');
+    }
+    break;
+  }
+  return body;
+}
+
 for (const { path, index, meta, body } of selected) {
+  const filename = basename(path, '.md');
+  const title = meta.title?.trim() || filename;
+  const markdown = renderImages(path, withoutTitle(body, title, filename));
   if (index) {
     manifest.indexes ??= {};
     manifest.indexes[index] = {
-      title: meta.title, description: meta.description, body: renderImages(path, body)
+      title, description: meta.description, body: markdown
     };
     continue;
   }
@@ -113,12 +153,11 @@ for (const { path, index, meta, body } of selected) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) throw Error('Archive entries need a date');
     manifest.archive ??= [];
   }
-  const fields = { slug, title: meta.title ?? basename(path, '.md') };
+  const fields = { slug, title };
   for (const key of ['date', 'description', 'topics', 'lang']) {
     if (Object.hasOwn(meta, key)) fields[key] = meta[key];
   }
   if (section === 'archive' && meta.time) fields.time = meta.time;
-  const markdown = renderImages(path, body);
   writeFileSync(join(output, section, slug + '.md'), '---\n' + stringify(fields) + '---\n' + markdown);
   manifest[section].push(slug);
 }

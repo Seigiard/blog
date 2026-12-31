@@ -43,9 +43,7 @@ ${description ? `<meta name="description" content="${escape(description)}">` : '
 copyFileSync('scripts/blog.css', join(output, 'blog.css'));
 
 function article(title, text, byline) {
-  const body = text.replace(/^# ([^\n]*)\n?/, (match, heading) =>
-    heading.trim() === title ? '' : match);
-  return `<article>${byline}<h1>${escape(title)}</h1>${Bun.markdown.html(body)}</article>`;
+  return `<article>${byline}<h1>${escape(title)}</h1>${Bun.markdown.html(text)}</article>`;
 }
 
 const feed = [];

@@ -20,7 +20,7 @@ function copyImages(source, target) {
 
 copyImages(join(snapshot, 'assets'), 'assets');
 
-function page(route, title, content) {
+function page(route, title, content, description) {
   const dir = join(output, route);
   mkdirSync(dir, { recursive: true });
   const root = route ? '../'.repeat(route.split('/').length) : './';
@@ -29,6 +29,7 @@ function page(route, title, content) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: http:; style-src 'self'; base-uri 'none'; form-action 'none'">
+${description ? `<meta name="description" content="${escape(description)}">` : ''}
 <title>${escape(title)} · Андрей Борисенко</title>
 <link rel="stylesheet" href="${root}blog.css">
 <link rel="alternate" type="application/rss+xml" title="Блог" href="${root}rss.xml">
@@ -66,7 +67,14 @@ for (const section of ['posts', 'pages']) {
 }
 feed.sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')) || a.slug.localeCompare(b.slug));
 
-page('', 'Блог', '<h1>Блог</h1>' + feed.map(post => `
+function indexPage(route, key, fallback, listing) {
+  const { title = fallback, description, body = '' } = manifest.indexes?.[key] ?? {};
+  const images = route ? 'src="../assets/' : 'src="./assets/';
+  const intro = Bun.markdown.html(body).replaceAll('src="/assets/', images);
+  page(route, title, `<h1>${escape(title)}</h1>${intro}${listing}`, description);
+}
+
+indexPage('', 'home', 'Блог', feed.map(post => `
 <section><small>${escape((post.topics ?? []).join(' · '))}</small>
 <h2><a href="./${post.slug}/index.html">${escape(post.title)}</a></h2>
 <p>${escape(post.description ?? '')}</p></section>`).join(''));
@@ -109,8 +117,8 @@ for (const id of manifest.archive ?? []) {
 
 entries.sort((a, b) => b.date - a.date || a.id.localeCompare(b.id));
 const years = [...new Set(entries.map(entry => entry.year))];
-page('archive', 'Архив', `<h1>Архив</h1>
-<p>LiveJournal, личный блог и Tumblr · ${entries.length} записей</p>
+indexPage('archive', 'archive', 'Архив', `
+<p>Записей в архиве — ${entries.length}</p>
 <nav>${years.map(y => `<a href="#y${y}">${y}</a>`).join(' ')}</nav>
 ${years.map(year => `<section id="y${year}"><h2>${year}</h2>
 ${entries.filter(e => e.year === year).map(e => `<div class="entry"><time>${e.label}</time>

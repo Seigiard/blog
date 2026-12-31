@@ -9,7 +9,11 @@ Markdown posts from Blog/, archived notes from Blog/Archive/, standalone
 pages from other folders, and referenced images. A new snapshot omits notes whose publish flag was removed or turned
 off. Prior artifacts remain available until expiry.
 
-Only YAML boolean `publish: true` selects a note. Selected notes must pass
+Blog/index.md and Blog/Archive/index.md supply the two landing pages.
+Their title, optional description and Markdown introduction are public by
+default. Omit slug and publish. Set `publish: false` to use the default page.
+
+All other notes require YAML boolean `publish: true`. Selected notes must pass
 the vault's note-schema.json and have unique slugs. The exporter keeps the
 title, slug, date, topics, description and language. The note body is included
 verbatim except for basic Markdown and Obsidian image embeds. Review body

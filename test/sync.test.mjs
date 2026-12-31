@@ -98,3 +98,30 @@ test('keep published archive entries out of the blog feed and standalone pages',
     posts: [], pages: [], archive: ['photo']
   });
 });
+
+test('export only the two index introductions without adding feed entries', t => {
+  // #given
+  const { dir, put, run } = fixture(t);
+  put('note-schema.json', JSON.stringify({ version: 1, rules: [{
+    id: 'published-slug', name: 'Published notes need a permanent slug',
+    selector: { required: ['publish'], properties: { publish: { const: true } } },
+    schema: { required: ['slug'] }
+  }] }));
+  mkdirSync(join(dir, 'vault/Blog/Archive'));
+  put('Blog/index.md', '---\ntitle: Notes\ndescription: About me\nprivate: hidden\n---\nHello');
+  put('Blog/Archive/index.md', '---\ntitle: History\n---\nEarlier posts');
+  put('index.md', '---\ntitle: Private\n---\nPersonal');
+
+  // #when
+  const result = run('snapshot');
+
+  // #then
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'snapshot/manifest.json'))), {
+    posts: [], pages: [],
+    indexes: {
+      home: { title: 'Notes', description: 'About me', body: 'Hello' },
+      archive: { title: 'History', body: 'Earlier posts' }
+    }
+  });
+});

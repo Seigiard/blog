@@ -29,3 +29,19 @@ Keep output outside both repositories. Only the private vault repository
 needs BLOG_DISPATCH_TOKEN (Actions write on this repository). VAULT_READ_KEY
 is a read-only deploy key for the vault. Limit access to workflow edits since
 the key can read the entire backup.
+
+## Local blog preview
+
+Download the latest successful `blog-content` artifact and extract it outside
+the checkout. Run `bun run build /path/to/blog-content /new/output/directory`
+with Bun 1.3.14. Open the generated index.html locally. Each build requires a
+fresh directory so unpublished pages cannot survive from an earlier snapshot.
+
+The home page and rss.xml list posts only. Standalone pages use their slug
+and have no index entry. The archive uses the original numeric IDs under
+/archive/ and reads its dates from the original timestamp spans. Its sources
+and local images came from Seigiard/seigiard.github.io at f73b9f4. Some
+legacy images still depend on external hosts.
+
+This preview renders trusted Markdown with embedded HTML. It is not a
+deployment workflow. The RSS links assume https://blog.seigiard.com/.

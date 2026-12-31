@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "sync": "node scripts/sync.mjs"
+    "sync": "node scripts/sync.mjs",
+    "build": "bun scripts/build.mjs"
   },
   "dependencies": {
     "yaml": "2.9.1"

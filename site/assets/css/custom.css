@@ -1,4 +1,5 @@
 :root {
+  --font-body: "Literata", "Literata Fallback", Georgia, Cambria, "Noto Serif", ui-serif, serif;
   --content-primary: #282520;
   --content-secondary: #706961;
   --background: #fcfbf7;

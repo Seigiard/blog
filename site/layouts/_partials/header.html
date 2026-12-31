@@ -1,6 +1,12 @@
 {{ if or (not (.Param "hideHeader")) .IsHome }}
 <div class="header">
-  <div class="header-title"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></div>
+  <div class="header-title"><a href="{{ site.Home.RelPermalink }}">
+    <svg class="monogram" viewBox="0 0 42 36" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M1 30h2L14 3h2l10 27h3v2H16v-2h4l-2.6-7.5H8.6L5.7 30H9v2H1zm8.4-9.6h7.3l-3.5-10z"/>
+      <path fill-rule="evenodd" d="M18 3h20l.5 7H37l-2-5h-9v10h3c8 0 12 3 12 8.5S36.5 32 30 32h-3l-.9-2H29c4.3 0 6.4-2.3 6.4-6.5S33 17 28 17h-2v8l-5-13V5h-3z"/>
+    </svg>
+    {{ site.Title }}
+  </a></div>
   <nav class="header-menu" aria-label="Основное меню">
     {{ $section := cond (eq .Section "archive") "/archive/" "/" }}
     {{ range site.Params.menu }}

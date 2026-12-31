@@ -21,7 +21,7 @@ function writePage(path, metadata, body) {
 }
 
 function prepare(root) {
-  for (const part of ['hugo.toml', 'layouts', 'assets']) {
+  for (const part of ['hugo.toml', 'layouts', 'assets', 'static']) {
     cpSync(join('site', part), join(root, part), { recursive: true });
   }
   cpSync(join(snapshot, 'assets'), join(root, 'static/assets'), { recursive: true });

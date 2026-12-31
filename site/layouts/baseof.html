@@ -8,7 +8,7 @@
 
 {{ $theme := .Param "theme" | default "auto" }}
 
-<body {{ if not (eq (.Param "theme") "auto") }}class="{{ $theme }}"{{ end }}>
+<body id="top" {{ if not (eq (.Param "theme") "auto") }}class="{{ $theme }}"{{ end }}>
 
   <div class="content">
     <header>
@@ -25,6 +25,11 @@
 
   <footer>
     {{ partial "footer.html" . }}
+    <a class="to-top" href="#top" aria-label="Наверх">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M10 18V3M3 10l7-7 7 7"/>
+      </svg>
+    </a>
   </footer>
 
   {{ if .Param "math" }}

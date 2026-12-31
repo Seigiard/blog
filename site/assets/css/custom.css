@@ -1,10 +1,143 @@
-.header-title { font-size:clamp(1.55rem,5.7vw,2.4rem); line-height:1.28; }
-.header-menu { gap:1.5rem; padding-top:.45rem; border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent); }
-.header-menu a { font: 500 1rem/1.5 system-ui,sans-serif; text-decoration:none; padding:.55rem 0; border-bottom:2px solid transparent; margin-bottom:-1px; }
-.header-menu a[aria-current] { border-color:currentColor; font-weight:700; }
-.header-menu a:hover { text-decoration:underline; text-underline-offset:.2em; }
-.header-menu a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
-.breadcrumbs { color:var(--content-secondary); font:400 .875rem/1.5 system-ui,sans-serif; margin:0 0 -1rem; }
-.breadcrumbs ol, .breadcrumbs li { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; margin:0; padding:0; list-style:none; font:inherit; }
-.breadcrumbs a { color:inherit; text-decoration:none; padding-block:.2rem; }
-.breadcrumbs a:hover, .breadcrumbs a:focus-visible { text-decoration:underline; text-underline-offset:.2em; }
+:root {
+  --content-primary: #282520;
+  --content-secondary: #706961;
+  --background: #fcfbf7;
+  --ink: #9c3627;
+  --rule: #dcd7ce;
+  --ui: system-ui, sans-serif;
+  --content-height: auto;
+  --main-padding: clamp(1.15rem, 5vw, 1.65rem);
+}
+
+html { scroll-behavior: auto; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.content { flex: 1; }
+::selection { background: #f3d9c9; color: #282520; }
+a { text-underline-offset: .18em; text-decoration-color: #aca49b; }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 2rem;
+  padding-block: 2.5rem 1rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.header-title {
+  font-size: 1.6rem;
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+.header-title a {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 44px;
+}
+.monogram {
+  flex: none;
+  width: 1.55em;
+  color: var(--ink);
+}
+.header-menu {
+  padding: 0;
+  gap: 1.6rem;
+  font: 500 1rem/1.5 var(--ui);
+}
+.header-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.header-menu [aria-current] {
+  color: var(--ink);
+  text-decoration: underline 2px;
+  text-underline-offset: .38em;
+  font-weight: 650;
+}
+
+.breadcrumbs {
+  color: var(--content-secondary);
+  font: 400 .875rem/1.5 var(--ui);
+  margin-block: -1.5rem -1rem;
+}
+.breadcrumbs ol, .breadcrumbs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: inherit;
+}
+.breadcrumbs a {
+  color: inherit;
+  text-decoration: none;
+  padding-block: .3rem;
+}
+
+h1 { text-wrap: balance; letter-spacing: -.02em; }
+.main > p:first-child { font-size: 1.4rem; margin-bottom: .35rem; }
+.main > p + p { margin-top: 0; }
+.post-line { gap: 1.5rem; margin-bottom: .8rem; }
+.post-line:first-of-type { margin-top: 2.25rem; }
+.line-date, .single-date {
+  color: var(--content-secondary);
+  font: 400 .9rem/1.5 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.line-date {
+  min-width: 5.5rem;
+  padding: 0;
+  text-align: left;
+}
+.line-title a, .single-content a { text-decoration-color: #bca897; }
+
+footer {
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+  max-height: none;
+  gap: .5rem;
+  padding-block: .75rem 1.5rem;
+  color: var(--content-secondary);
+  font: 400 .875rem/1.5 var(--ui);
+}
+footer p { margin: 0; }
+footer a { font: inherit; margin: 0; color: inherit; }
+.to-top {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  margin-inline-end: -12px;
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  a:hover { color: var(--ink); text-decoration-color: currentColor; }
+  .line-title a:hover, .single-content a:hover { text-decoration-color: currentColor; }
+  .header-menu a:hover, .breadcrumbs a:hover { text-decoration-line: underline; }
+  .to-top:hover { color: var(--content-primary); }
+}
+
+@media (max-width: 36rem) {
+  .header { padding-block: 1.15rem .3rem; margin-bottom: 2rem; }
+  .header-title { font-size: 1.3rem; }
+  .header-menu { width: 100%; }
+  .breadcrumbs { margin-top: -1.25rem; }
+  h1 { font-size: 1.8rem; }
+  .main > p:first-child { font-size: 1.2rem; }
+  .post-line { display: block; margin-bottom: 1.25rem; }
+  .post-line .line-date { margin-bottom: .15rem; }
+  footer { font-size: .8125rem; }
+}

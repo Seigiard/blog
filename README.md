@@ -10,6 +10,12 @@ Blog/index.md and Blog/Archive/index.md supply the two landing pages.
 Their title, optional description and Markdown introduction are public by
 default. Omit slug and publish. Set `publish: false` to use the default page.
 
+Name blog posts `YYYY-MM-DD Title.md` or `YYYY-MM-DD-NN Title.md`.
+The filename supplies the publication date. Higher two-digit sequences
+come first on the same day, with an omitted sequence treated as 00.
+Hugo sorts by ascending weight, so the build negates the combined date and sequence.
+The prefix stays out of titles and URLs. The archive keeps its date property.
+
 All other notes require YAML boolean `publish: true`. Selected notes must pass
 the vault's note-schema.json and have unique slugs. The exporter keeps the
 title, slug, date, topics, description and language. The note body is included

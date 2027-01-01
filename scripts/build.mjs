@@ -37,6 +37,9 @@ function prepare(root) {
         .match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
       const meta = parse(header);
       if (section !== 'archive') meta.url = '/' + slug + '/';
+      if (section === 'posts') {
+        meta.weight = -(Number(meta.date.replaceAll('-', '')) * 100 + (meta.sequence ?? 0));
+      }
       if (section === 'pages') {
         meta.build = { list: 'never' };
         meta.hidePagination = true;

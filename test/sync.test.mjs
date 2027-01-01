@@ -22,7 +22,7 @@ function fixture(t) {
 
 test('rebuild the snapshot using only selected notes, public properties and referenced images', t => {
   const { dir, put, run } = fixture(t);
-  put('Blog/post.md', '---\npublish: true\nslug: post\ninternal: private\n---\n![[photo.png]]');
+  put('Blog/2026-12-31 post.md', '---\npublish: true\nslug: post\ninternal: private\n---\n![[photo.png]]');
   put('note.md', '---\npublish: true\nslug: note\n---\nHello');
   put('private.md', 'Personal');
   put('photo.png', 'image');
@@ -37,7 +37,7 @@ test('rebuild the snapshot using only selected notes, public properties and refe
   assert.equal(assets.length, 1);
   assert.ok(post.includes('/assets/' + assets[0]));
   assert.equal(readFileSync(join(output, 'assets', assets[0]), 'utf8'), 'image');
-  put('Blog/post.md', '---\npublish: false\n---\nDraft');
+  put('Blog/2026-12-31 post.md', '---\npublish: false\n---\nDraft');
   const second = run('second');
   assert.equal(second.status, 0, second.stderr);
   assert.deepEqual(readdirSync(join(dir, 'second/posts')), []);
@@ -52,7 +52,7 @@ test('reject ambiguous slugs, invalid metadata and string flags', t => {
     ['publish: true\nslug: feed', /Note Schema failed/],
     ['publish: "true"', /publish must be boolean/]
   ]) {
-    put('Blog/post.md', '---\n' + meta + '\n---\n');
+    put('Blog/2026-12-31 post.md', '---\n' + meta + '\n---\n');
     const result = run('bad');
     assert.equal(result.status, 1);
     assert.match(result.stderr, error);
@@ -63,7 +63,7 @@ test('keep the dimensions of each Obsidian embed when reusing one image', t => {
   // #given
   const { dir, put, run } = fixture(t);
   put('photo.png', 'image');
-  put('Blog/post.md', [
+  put('Blog/2026-12-31 post.md', [
     '---', 'publish: true', 'slug: post', '---',
     '![[photo.png|400]]', '![[photo.png|400x300]]', '![[photo.png]]'
   ].join('\n'));
@@ -129,7 +129,7 @@ test('export only the two index introductions without adding feed entries', t =>
 test('remove only the first matching Obsidian heading from exported notes', t => {
   // #given
   const { dir, put, run } = fixture(t);
-  put('Blog/План на год.md', '---\npublish: true\nslug: plan\ntitle: "Цели: 2027"\n---\n# План: на год\nBody\n# План: на год');
+  put('Blog/2027-01-01 План на год.md', '---\npublish: true\nslug: plan\ntitle: "Цели: 2027"\n---\n# План: на год\nBody\n# План: на год');
   put('Short….md', '---\npublish: true\nslug: short\n---\n~~~md\n# Short…\n~~~\nShort heading\n===\nBody');
   put('Note.md', '---\npublish: true\nslug: note\n---\n# Different\n# Note');
   put('Other.md', '---\npublish: true\nslug: other\ntitle: "Title  "\n---\n\n# Title\nBody');
@@ -143,9 +143,26 @@ test('remove only the first matching Obsidian heading from exported notes', t =>
   assert.deepEqual([
     read('posts/plan.md'), read('pages/short.md'), read('pages/note.md'), read('pages/other.md')
   ], [
-    '---\nslug: plan\ntitle: "Цели: 2027"\n---\nBody\n# План: на год',
+    '---\nslug: plan\ntitle: "Цели: 2027"\ndate: 2027-01-01\n---\nBody\n# План: на год',
     '---\nslug: short\ntitle: Short…\n---\n~~~md\n# Short…\n~~~\nBody',
     '---\nslug: note\ntitle: Note\n---\n# Different\n# Note',
     '---\nslug: other\ntitle: Title\n---\n\nBody'
   ]);
 });
+
+test('derive the publication date and sequence without exposing the prefix in the title', t => {
+  const { dir, put, run } = fixture(t);
+  put('Blog/2028-02-29-02 Вторая.md', '---\npublish: true\nslug: stable\n---\n# 2028-02-29-02 Вторая\nBody');
+  const result = run('snapshot');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(join(dir, 'snapshot/posts/stable.md'), 'utf8'),
+    '---\nslug: stable\ntitle: Вторая\ndate: 2028-02-29\nsequence: 2\n---\nBody');
+});
+
+for (const name of ['Без даты', '2027-02-29 День', '2027-01-01-1 День', '2027-01-01']) {
+  test('reject invalid post name ' + name, t => {
+    const { put, run } = fixture(t);
+    put('Blog/' + name + '.md', '---\npublish: true\nslug: post\n---\nBody');
+    assert.match(run('bad').stderr, /Invalid post filename/);
+  });
+}

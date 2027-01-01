@@ -106,7 +106,16 @@ function matchesFilename(heading, filename) {
   return stem.length > 0 && full.length > stem.length && full.startsWith(stem);
 }
 
-function withoutTitle(body, title, filename) {
+function parsePostName(filename) {
+  const match = /^(\d{4}-\d{2}-\d{2})(?:-(\d{2}))? (\S.*)$/.exec(filename);
+  const day = match && Date.parse(match[1]);
+  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== match[1]) {
+    throw Error('Invalid post filename: expected YYYY-MM-DD or YYYY-MM-DD-NN followed by a title');
+  }
+  return { date: match[1], sequence: match[2], title: match[3] };
+}
+
+function withoutTitle(body, title, filename, shortName) {
   const lines = body.split('\n');
   let fence;
   for (let i = 0; i < lines.length; i++) {
@@ -123,7 +132,8 @@ function withoutTitle(body, title, filename) {
     const prefix = line.startsWith('# ');
     if (!prefix && (!line || !/^=+$/.test(lines[i + 1]?.trim()))) continue;
     const heading = (prefix ? line.slice(2) : line).trim();
-    if (heading === title || matchesFilename(heading, filename)) {
+    if (heading === title || matchesFilename(heading, filename) ||
+        (shortName && matchesFilename(heading, shortName))) {
       lines.splice(i, prefix ? 1 : 2);
       return lines.join('\n');
     }
@@ -134,8 +144,11 @@ function withoutTitle(body, title, filename) {
 
 for (const { path, index, meta, body } of selected) {
   const filename = basename(path, '.md');
-  const title = meta.title?.trim() || filename;
-  const markdown = renderImages(path, withoutTitle(body, title, filename));
+  const section = path.startsWith('Blog/Archive/') ? 'archive'
+    : path.startsWith('Blog/') ? 'posts' : 'pages';
+  const post = !index && section === 'posts' ? parsePostName(filename) : null;
+  const title = meta.title?.trim() || post?.title || filename;
+  const markdown = renderImages(path, withoutTitle(body, title, filename, post?.title));
   if (index) {
     manifest.indexes ??= {};
     manifest.indexes[index] = {
@@ -147,14 +160,18 @@ for (const { path, index, meta, body } of selected) {
   if (typeof slug !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw Error('Invalid slug');
   if (slugs.has(slug)) throw Error('Duplicate publication slug');
   slugs.add(slug);
-  const section = path.startsWith('Blog/Archive/') ? 'archive'
-    : path.startsWith('Blog/') ? 'posts' : 'pages';
   if (section === 'archive') {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) throw Error('Archive entries need a date');
     manifest.archive ??= [];
   }
   const fields = { slug, title };
-  for (const key of ['date', 'description', 'topics', 'lang']) {
+  if (post) {
+    fields.date = post.date;
+    if (post.sequence) fields.sequence = Number(post.sequence);
+  } else if (meta.date) {
+    fields.date = meta.date;
+  }
+  for (const key of ['description', 'topics', 'lang']) {
     if (Object.hasOwn(meta, key)) fields[key] = meta[key];
   }
   if (section === 'archive' && meta.time) fields.time = meta.time;

@@ -1,0 +1,2 @@
+{{ $posts := where site.RegularPages "Section" site.Params.homeCollection }}
+{{ return (.Paginate $posts 20) }}

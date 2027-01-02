@@ -1,0 +1,32 @@
+{{ define "main" }}
+  {{ $pager := partial "home-pager.html" . }}
+  {{ $firstPage := eq $pager.PageNumber 1 }}
+
+  <div class="digest">
+    <h1>{{ .Title }}</h1>
+    {{ range $i, $post := $pager.Pages }}
+      {{ $featured := and $firstPage (lt $i 3) }}
+      {{ if and $firstPage (eq $i 3) }}
+        <h2 class="digest-divider">Ещё в блоге</h2>
+      {{ end }}
+      <article class="{{ if $featured }}digest-feature{{ else }}digest-row{{ end }}">
+        <time class="single-date" datetime="{{ .Date.Format "2006-01-02" }}">
+          {{ if $featured }}{{ .Date | time.Format "2 January 2006" }}{{ else }}{{ .Date.Format site.Params.listDateFormat }}{{ end }}
+        </time>
+        <div>
+          <h2 class="digest-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+          {{ if and $firstPage (lt $i 10) }}
+            {{ with partial "post-intro.html" $post }}<p>{{ . }}</p>{{ end }}
+          {{ end }}
+        </div>
+      </article>
+    {{ end }}
+    {{ if gt $pager.TotalPages 1 }}
+      <nav aria-label="Страницы блога">
+        {{ with $pager.Prev }}<a href="{{ .URL }}" rel="prev">← Новее</a>{{ end }}
+        <span>{{ $pager.PageNumber }} из {{ $pager.TotalPages }}</span>
+        {{ with $pager.Next }}<a href="{{ .URL }}" rel="next">Старее →</a>{{ end }}
+      </nav>
+    {{ end }}
+  </div>
+{{ end }}

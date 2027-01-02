@@ -1,0 +1,28 @@
+{{ $intro := strings.TrimSpace .Description }}
+{{ if not $intro }}
+  {{ $title := strings.TrimSuffix "…" .Title }}
+  {{ range findRE "(?is)<p(?: [^>]*)?>.*?</p>" .Content }}
+    {{ $text := . | plainify | htmlUnescape | replaceRE "[[:space:]]+" " " | strings.TrimSpace }}
+    {{ if or (not $text) (eq $text "Смотреть на YouTube") (hasPrefix $text $title) }}
+      {{ continue }}
+    {{ end }}
+
+    {{ $intro = $text }}
+    {{ $sentences := findRE `(?s).*?[.!?…][»”]?(?:\s|$)` $text 2 }}
+    {{ if eq (len $sentences) 2 }}
+      {{ $pair := delimit $sentences "" }}
+      {{ if ge (strings.RuneCount $pair) 55 }}
+        {{ $intro = $pair }}
+      {{ end }}
+    {{ end }}
+    {{ if and $sentences (gt (strings.RuneCount $intro) 200) }}
+      {{ $intro = index $sentences 0 }}
+    {{ end }}
+    {{ if and (in $intro "«") (not (in $intro "»")) (in $text "»") }}
+      {{ $intro = $text }}
+    {{ end }}
+    {{ $intro = $intro | strings.TrimSpace | truncate 200 "…" | replaceRE " +…$" "…" }}
+    {{ break }}
+  {{ end }}
+{{ end }}
+{{ return (string $intro) }}

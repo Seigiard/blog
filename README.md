@@ -7,8 +7,15 @@ only the generated site to https://blog.seigiard.com/ via GitHub Pages.
 Removing a publish flag removes the page on the next successful deployment.
 
 Blog/index.md and Blog/Archive/index.md supply the two landing pages.
-Their title, optional description and Markdown introduction are public by
-default. Omit slug and publish. Set `publish: false` to use the default page.
+Both provide public metadata. The archive also displays its Markdown introduction.
+The home page starts with posts. Omit slug and publish on both index notes.
+Set `publish: false` to use the default page.
+
+The home page lists 20 posts per page. The first three have larger headings.
+The next seven use smaller excerpts, followed by ten title links. Later pages
+show only dates and titles. Set `description` in a post's front matter to supply
+its excerpt. With no description or a blank value, Hugo uses up to 200 characters
+from the first suitable paragraph. The same description also appears in RSS.
 
 Name blog posts `YYYY-MM-DD Title.md` or `YYYY-MM-DD-NN Title.md`.
 The filename supplies the publication date. Higher two-digit sequences

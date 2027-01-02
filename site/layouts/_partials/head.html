@@ -25,15 +25,23 @@
 <meta name="fediverse:creator" content="{{ .Params.Fediverse }}">
 {{ end }}
 
+{{ $canonical := .Permalink }}
+{{ $pageNumber := 1 }}
+{{ if .IsHome }}
+  {{ $pager := partial "home-pager.html" . }}
+  {{ $canonical = $pager.URL | absURL }}
+  {{ $pageNumber = $pager.PageNumber }}
+{{ end }}
 <title>
     {{ if .IsHome }}
-    {{ site.Title }}
+    {{ site.Title }}{{ if gt $pageNumber 1 }} — Страница {{ $pageNumber }}{{ end }}
     {{ else }}
     {{ printf "%s | %s" .Title site.Title }}
     {{ end }}
 </title>
 
-<link rel="canonical" href="{{ .Permalink }}"/>
+<link rel="canonical" href="{{ $canonical }}"/>
+<meta property="og:url" content="{{ $canonical }}">
 
 {{ partial "opengraph.html" . }}
 

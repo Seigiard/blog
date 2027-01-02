@@ -142,3 +142,78 @@ footer a { font: inherit; margin: 0; color: inherit; }
   .post-line .line-date { margin-bottom: .15rem; }
   footer { font-size: .8125rem; }
 }
+
+.digest { overflow-wrap: anywhere; }
+.digest h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.digest time { display: block; padding-top: .12rem; }
+.digest-title {
+  margin: 0;
+  font: 400 1.125rem/1.45 var(--font-body);
+  letter-spacing: normal;
+}
+.digest-title a { text-decoration: underline; text-decoration-color: #bca897; }
+.digest-feature { padding-bottom: 1.55rem; }
+.digest-feature + .digest-feature {
+  border-top: 1px solid var(--rule);
+  padding-top: 1.45rem;
+}
+.digest-feature .digest-title {
+  font-size: clamp(1.25rem, 3vw, 1.4375rem);
+  font-weight: 700;
+  line-height: 1.35;
+  margin: .28rem 0 .48rem;
+  letter-spacing: -.012em;
+}
+.digest-feature a { text-decoration: none; }
+.digest a:hover { color: var(--ink); text-decoration: underline; }
+.digest-feature p { margin: .3rem 0 0; }
+.digest-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: .75rem 0 1.15rem;
+  font: 500 .9375rem/1.5 var(--ui);
+  color: var(--ink);
+}
+.digest-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}
+.digest-row {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: .37rem 0;
+}
+.digest-row p { font-size: 1rem; line-height: 1.5; margin: .2rem 0 .45rem; }
+.digest nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .45rem;
+  padding: 1rem 0 2rem;
+  border-top: 1px solid var(--rule);
+  margin-top: 1.5rem;
+  color: var(--content-secondary);
+  font: 400 .9rem/1.5 var(--ui);
+}
+.digest nav span { grid-column: 2; }
+.digest nav a { color: var(--ink); padding: .7rem 0; }
+.digest nav [rel="next"] { grid-column: 3; justify-self: end; }
+
+@media (max-width: 37.5rem) {
+  .digest-row {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: .5rem;
+    padding: .55rem 0;
+  }
+  .digest-row time { font-size: .82rem; }
+  .digest-row .digest-title { font-size: 1.0625rem; }
+}
